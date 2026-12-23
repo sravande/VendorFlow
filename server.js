@@ -6,8 +6,28 @@ const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/ser
 const { z } = require("zod");
 
 const app = express();
+
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static("public"));
+
+// Explicitly serve the VendorFlow homepage
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+// Serve frontend static files
+app.use(express.static(path.join(__dirname, "public")));
+
+const fs = require("fs");
+
+console.log("Server directory:", __dirname);
+console.log("Public directory:", path.join(__dirname, "public"));
+console.log(
+  "Index.html exists:",
+  fs.existsSync(path.join(__dirname, "public", "index.html"))
+);
+
+
+const path = require("path");
 
 const db = new Database(process.env.DB_PATH || "vendorflow.db");
 db.pragma("journal_mode = WAL");
